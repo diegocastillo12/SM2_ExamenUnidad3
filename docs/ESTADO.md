@@ -1,5 +1,12 @@
 # Estado del proyecto
 
+## Examen U3 tipo 3, punto 4 — 03/12/2026
+
+El workflow de las etiquetas vX.Y.Z valida, compila y publica Releases con
+APK, AAB, sumas SHA-256 y notas generadas por GitHub. El job release recibe
+permiso de escritura en contenidos. La ejecución de cada etiqueta y sus tres
+archivos adjuntos se verifican desde GitHub.
+
 ## Examen U3 tipo 3, punto 2 — 03/12/2026
 
 Los secretos de firma están configurados en el repositorio del examen. El

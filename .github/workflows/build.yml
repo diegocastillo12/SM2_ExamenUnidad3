@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['v*.*.*']
   pull_request:
     branches: [main]
 
@@ -38,6 +39,8 @@ jobs:
 
   build:
     needs: test
+    outputs:
+      artifact: ${{ steps.version.outputs.artifact }}
     # Los PR externos pueden ejecutar test sin acceder a la clave de firma.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -58,15 +61,20 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - name: Leer versión de pubspec.yaml
+      - name: Calcular versión de la compilación
         id: version
         run: |
-          version="$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)(\+[0-9]+)?[[:space:]]*$/\1/p' pubspec.yaml)"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)(\+[0-9]+)?[[:space:]]*$/\1/p' pubspec.yaml)"
+          fi
           if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo 'Se requiere una versión Android x.y.z en pubspec.yaml.' >&2
+            echo 'Se requiere una versión Android x.y.z.' >&2
             exit 1
           fi
           echo "name=$version" >> "$GITHUB_OUTPUT"
+          echo "artifact=app-$version-$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
       - name: Preparar configuración de release y compilar
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/entrehuellas-release.jks
@@ -108,11 +116,50 @@ jobs:
             exit 1
           fi
       - name: Guardar APK y AAB
+        run: |
+          mkdir -p build/exam-release
+          cp build/app/outputs/flutter-apk/app-release.apk build/exam-release/
+          cp build/app/outputs/bundle/release/app-release.aab build/exam-release/
+      - name: Subir artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: app-${{ steps.version.outputs.name }}-${{ github.run_number }}
+          name: ${{ steps.version.outputs.artifact }}
           path: |
-            apps/mobile/build/app/outputs/flutter-apk/app-release.apk
-            apps/mobile/build/app/outputs/bundle/release/app-release.aab
+            apps/mobile/build/exam-release/app-release.apk
+            apps/mobile/build/exam-release/app-release.aab
           if-no-files-found: error
           retention-days: 7
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/exam-release
+      - name: Generar y comprobar huellas SHA-256
+        run: |
+          cd "$RUNNER_TEMP/exam-release"
+          sha256sum app-release.apk app-release.aab > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Publicar Release de la etiqueta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          notes=(--generate-notes)
+          previous_tag="$(git tag --merged "$GITHUB_SHA^" --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-version:refname | sed -n '1p')"
+          if [[ -n "$previous_tag" ]]; then
+            notes+=(--notes-start-tag "$previous_tag")
+          fi
+          cd "$RUNNER_TEMP/exam-release"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+            "${notes[@]}" app-release.apk app-release.aab SHA256SUMS.txt

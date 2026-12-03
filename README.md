@@ -44,6 +44,12 @@ artefacto, `apksigner verify --print-certs` valida la firma del APK y muestra
 el propietario del certificado. Una firma inválida o un certificado
 `CN=Android Debug` detienen el job.
 
+Un push de una etiqueta `vX.Y.Z` usa `X.Y.Z` como nombre de versión y activa
+el job `release` después de un build exitoso. El job genera las huellas de
+los dos archivos con `sha256sum` y publica el APK, el AAB y `SHA256SUMS.txt`
+con notas generadas a partir de los cambios. El permiso `contents: write`
+se concede al job que publica el Release.
+
 El cambio del punto 1 incorpora `.github/workflows/build.yml` y ajusta
 `.gitignore` para la copia del examen. Reutiliza la firma de
 `apps/mobile/android/app/build.gradle.kts` y la preparación de archivos en
