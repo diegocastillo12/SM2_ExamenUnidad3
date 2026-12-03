@@ -7,6 +7,11 @@ APK, AAB, sumas SHA-256 y notas generadas por GitHub. El job release recibe
 permiso de escritura en contenidos. La ejecución de cada etiqueta y sus tres
 archivos adjuntos se verifican desde GitHub.
 
+El cambio visible de v1.0.1 está en Perfil, que muestra versión y compilación
+informadas por BuildConfig de Android mediante un canal nativo. Validación
+local de Dart: análisis sin incidencias y 11 pruebas de etiqueta y arquitectura
+aprobadas. La compilación nativa se comprueba con el workflow de la etiqueta.
+
 ## Examen U3 tipo 3, punto 2 — 03/12/2026
 
 Los secretos de firma están configurados en el repositorio del examen. El

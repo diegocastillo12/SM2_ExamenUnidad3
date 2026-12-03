@@ -50,6 +50,10 @@ los dos archivos con `sha256sum` y publica el APK, el AAB y `SHA256SUMS.txt`
 con notas generadas a partir de los cambios. El permiso `contents: write`
 se concede al job que publica el Release.
 
+Desde `v1.0.1`, Perfil muestra la versión y el número de compilación de
+`BuildConfig` de Android, leídos en tiempo de ejecución. El número es el
+`github.run_number` que Flutter recibe como `--build-number`.
+
 El cambio del punto 1 incorpora `.github/workflows/build.yml` y ajusta
 `.gitignore` para la copia del examen. Reutiliza la firma de
 `apps/mobile/android/app/build.gradle.kts` y la preparación de archivos en

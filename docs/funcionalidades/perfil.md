@@ -104,3 +104,8 @@ Carga mediante skeleton/shimmer y refresh conservado sin indicadores circulares/
 20/10/2026: Ciudad comparte el filtro de sugerencias de Perú (petición PE y
 verificación del código recibido). Conserva ciudades anteriores y selección
 explícita para texto nuevo. [Ficha](ubicaciones-buscador.md), ADR-107.
+## Versión de la aplicación en Android
+
+Desde v1.0.1, Perfil muestra la versión y el número de compilación instalados.
+Android los entrega desde BuildConfig mediante un canal nativo. La línea es
+informativa y no requiere permisos, red ni cambios en los datos de la cuenta.

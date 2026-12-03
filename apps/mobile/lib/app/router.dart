@@ -2,6 +2,7 @@ import '../features/case_matching/presentation/screens/matching_screen.dart';
 import '../features/offline_cases/presentation/widgets/cached_cases_section.dart';
 import '../features/saved_cases/presentation/widgets/clear_offline_lists_button.dart';
 import 'secure_route_surface.dart';
+import 'app_version_label.dart';
 import '../features/offline_drafts/presentation/screens/submission_queue_screen.dart';
 import '../features/offline_drafts/presentation/screens/local_drafts_screen.dart';
 import '../features/user_blocks/presentation/screens/user_blocks_screen.dart';
@@ -810,6 +811,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
               child: ProfileScreen(
                 offlineDataAction: const ClearOfflineListsButton(),
+                appVersionLabel: const AppVersionLabel(),
                 cityFieldBuilder: (city, enabled, invalid, onQuery, onSelect) =>
                     PlaceSearchFields(
                       citiesOnly: true,

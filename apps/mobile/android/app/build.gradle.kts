@@ -33,6 +33,9 @@ gradle.taskGraph.whenReady {
 
 android {
     namespace = "com.example.flutter_application_entrehuellas"
+    buildFeatures {
+        buildConfig = true
+    }
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

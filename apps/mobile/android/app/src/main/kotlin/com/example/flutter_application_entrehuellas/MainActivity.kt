@@ -17,6 +17,19 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "entrehuellas/app-version")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "read") {
+                    result.success(
+                        mapOf(
+                            "version" to BuildConfig.VERSION_NAME,
+                            "buildNumber" to BuildConfig.VERSION_CODE.toString(),
+                        )
+                    )
+                } else {
+                    result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "entrehuellas/screen-protection")
             .setMethodCallHandler { call, result ->
                 if (call.method != "setProtected") {

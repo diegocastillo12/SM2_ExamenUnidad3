@@ -16,10 +16,12 @@ class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({
     this.cityFieldBuilder,
     this.offlineDataAction,
+    this.appVersionLabel,
     super.key,
   });
   final ProfileCityFieldBuilder? cityFieldBuilder;
   final Widget? offlineDataAction;
+  final Widget? appVersionLabel;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final exit = ref.watch(profileExitViewModelProvider);
@@ -50,6 +52,7 @@ class ProfileScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (appVersionLabel != null) appVersionLabel!,
                         _ProfileEntrance(
                           animation: routeAnimation,
                           loading: ref
