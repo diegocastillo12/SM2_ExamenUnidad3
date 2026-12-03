@@ -80,6 +80,10 @@ void main() {
     final fonts = file.uri
         .resolve('${flutter['rootUri']}/')
         .resolve('../../bin/cache/artifacts/material_fonts/');
+    final fontFiles = {
+      for (final font in Directory.fromUri(fonts).listSync().whereType<File>())
+        font.uri.pathSegments.last.toLowerCase(): font,
+    };
     for (final entry in {
       'sans-serif': [
         'roboto-regular.ttf',
@@ -90,10 +94,10 @@ void main() {
     }.entries) {
       final loader = FontLoader(entry.key);
       for (final name in entry.value) {
+        final font = fontFiles[name];
+        if (font == null) throw StateError('Missing Flutter test font: $name');
         loader.addFont(
-          File.fromUri(
-            fonts.resolve(name),
-          ).readAsBytes().then(ByteData.sublistView),
+          font.readAsBytes().then(ByteData.sublistView),
         );
       }
       await loader.load();
