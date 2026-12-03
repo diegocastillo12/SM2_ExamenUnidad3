@@ -89,6 +89,23 @@ jobs:
           flutter build appbundle "${build_args[@]}"
           test -s build/app/outputs/flutter-apk/app-release.apk
           test -s build/app/outputs/bundle/release/app-release.aab
+      - name: Verificar firma del APK
+        run: |
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          if [[ ! -x "$apksigner" ]]; then
+            echo 'No se encontró apksigner en Android SDK Build Tools.' >&2
+            exit 1
+          fi
+          certs="$("$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk)"
+          printf '%s\n' "$certs"
+          if grep -Eiq '^Signer #[0-9]+ certificate DN: .*CN[[:space:]]*=[[:space:]]*Android Debug([,;[:space:]]|$)' <<< "$certs"; then
+            echo 'El APK está firmado con un certificado de depuración.' >&2
+            exit 1
+          fi
+          if ! grep -Eq '^Signer #[0-9]+ certificate DN: .+' <<< "$certs"; then
+            echo 'apksigner no identificó el certificado del APK.' >&2
+            exit 1
+          fi
       - name: Guardar APK y AAB
         uses: actions/upload-artifact@v4
         with:

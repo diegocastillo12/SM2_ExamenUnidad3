@@ -38,6 +38,12 @@ Antes del primer push, se necesitan los secretos `KEYSTORE_BASE64`,
 El JSON utiliza el esquema del [ejemplo de release](apps/mobile/config/release.local.example.json).
 La app usa la URL y la clave publicable de Supabase para el login.
 
+En el punto 2, el workflow reconstruye el keystore en el ejecutor y Gradle
+recibe sus credenciales mediante variables de entorno. Antes de subir el
+artefacto, `apksigner verify --print-certs` valida la firma del APK y muestra
+el propietario del certificado. Una firma inválida o un certificado
+`CN=Android Debug` detienen el job.
+
 El cambio del punto 1 incorpora `.github/workflows/build.yml` y ajusta
 `.gitignore` para la copia del examen. Reutiliza la firma de
 `apps/mobile/android/app/build.gradle.kts` y la preparación de archivos en

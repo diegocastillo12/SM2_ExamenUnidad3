@@ -1,5 +1,12 @@
 # Estado del proyecto
 
+## Examen U3 tipo 3, punto 2 — 03/12/2026
+
+Los secretos de firma están configurados en el repositorio del examen. El
+workflow valida la firma del APK y rechaza el certificado de depuración antes
+de subir el artefacto. Queda por comprobar la ejecución de este paso en Actions
+y el login desde el APK descargado e instalado en Android.
+
 ## Examen U3 tipo 3, punto 1 — 03/12/2026
 
 Copia independiente de Entre Huellas para el examen. Workflow Build preparado
@@ -8,8 +15,8 @@ La configuración de firma de Gradle se reutiliza. Validación local con Flutter
 3.47.2: YAML verificado, análisis sin incidencias y 624 pruebas exitosas. La
 copia actualiza dos llamadas obsoletas de Flutter y cierra el panel Compartir en
 la prueba del recorrido antes de pulsar las acciones de la ficha. La ejecución
-remota y la descarga del artefacto requieren los secretos del repositorio y el
-primer push a main.
+remota [Build #2](https://github.com/diegocastillo12/SM2_ExamenUnidad3/actions/runs/47202195926)
+terminó correctamente y publicó el artefacto `app-0.1.0-2`.
 
 ## Examen U2 tipo4 punto3: respaldo, pantalla y borrado —30/10/2026
 
