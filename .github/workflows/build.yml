@@ -98,12 +98,13 @@ jobs:
           fi
           certs="$("$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk)"
           printf '%s\n' "$certs"
-          if grep -Eiq '^Signer #[0-9]+ certificate DN: .*CN[[:space:]]*=[[:space:]]*Android Debug([,;[:space:]]|$)' <<< "$certs"; then
-            echo 'El APK está firmado con un certificado de depuración.' >&2
+          signer_dns="$(sed -n 's/^.*certificate DN: //p' <<< "$certs")"
+          if [[ -z "$signer_dns" ]]; then
+            echo 'apksigner no identificó el certificado del APK.' >&2
             exit 1
           fi
-          if ! grep -Eq '^Signer #[0-9]+ certificate DN: .+' <<< "$certs"; then
-            echo 'apksigner no identificó el certificado del APK.' >&2
+          if grep -Eiq '(^|[,;])[[:space:]]*CN[[:space:]]*=[[:space:]]*Android Debug([,;]|[[:space:]]*$)' <<< "$signer_dns"; then
+            echo 'El APK está firmado con un certificado de depuración.' >&2
             exit 1
           fi
       - name: Guardar APK y AAB
